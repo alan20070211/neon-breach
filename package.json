@@ -1,0 +1,9 @@
+{
+  "name": "neon-breach",
+  "version": "4.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Original offline first-person tactical arena prototype",
+  "scripts": { "start": "node server.mjs", "test": "node --test tests/engine.test.mjs tests/tactical.test.mjs tests/teams.test.mjs tests/map.test.mjs tests/knife.test.mjs tests/server.test.mjs tests/mouse-look.test.mjs tests/mouse-tracker.test.mjs" },
+  "engines": { "node": ">=20" }
+}
