@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d171f"><title>NEON BREACH｜霓虹突襲</title><link rel="stylesheet" href="style.css"></head>
+<body>
+  <canvas id="arena" aria-label="3D 第一人稱遊戲場地"></canvas>
+  <div id="vignette"></div><div id="damage-flash"></div><div id="dash-flash"></div><div id="ability-flash"></div>
+  <div class="brand"><span class="brand-mark">N<span>╱</span>B</span><span>NEON BREACH<small>TACTICAL SIMULATION / 01</small></span></div>
+  <div id="menu" class="overlay">
+    <div class="menu-copy"><div class="eyebrow"><i></i> SKYWARD QUARTER — FLOATING CITY</div><h1>NEON<br><em>BREACH</em><span>霓虹突襲</span></h1><p class="intro">進入禁區。掌握準星。<br>在每一個轉角，做出你的下一個決定。</p>
+      <div class="mode-selector" role="group" aria-label="遊戲模式"><button id="spike-mode" class="mode active" aria-pressed="true"><b>01</b><span>核心攻防<small>5 VS 5 · 攻守交換</small></span></button><button id="combat-mode" class="mode" aria-pressed="false"><b>02</b><span>戰術對抗<small>5 VS 5 · 先贏三回合</small></span></button><button id="practice-mode" class="mode" aria-pressed="false"><b>03</b><span>自由靶場<small>熟悉武器 · 無時間限制</small></span></button></div>
+      <div class="agent-picker"><div class="agent-selectors"><label>選擇特務<select id="agent-select"><option value="volt">疾電 / 突擊</option><option value="mist">暮霧 / 控場</option><option value="ember">燼火 / 突破</option></select></label><label>起始陣營<select id="side-select"><option value="attack">進攻方</option><option value="defend">防守方</option></select></label></div><p id="agent-description"></p><div class="skill-preview"><span id="preview-q"></span><span id="preview-e"></span><span id="preview-x"></span></div></div><div class="menu-options"><label>敵人強度<select id="difficulty"><option value="easy">新手訓練</option><option value="normal" selected>強化對抗</option><option value="hard">菁英強敵</option></select></label><label>視角靈敏度<input id="sensitivity" type="range" min="1" max="10" value="4" aria-label="滑鼠靈敏度"></label><button id="sound-toggle" class="text-button" aria-pressed="false">音效 開啟</button></div>
+      <button id="start" class="start-button"><span>開始行動</span><span>↗</span></button><div class="menu-note">玩家＋四名 AI 隊友 vs 五名 AI 敵人 · 本機對戰</div>
+    </div>
+    <div class="arena-label"><div class="map-code">F / 03</div><span>SKYWARD QUARTER</span><p>漂浮城區・雙據點攻防<br>三座高台、側巷與雙向坡道</p><div class="coordinates">31° 50′ N &nbsp; / &nbsp; SIMULATION</div></div>
+    <div class="menu-bottom"><a class="text-button" href="agents.html" style="text-decoration:none">特務展示　↗</a><button id="help-open" class="text-button">操作指南　↗</button></div>
+  </div>
+  <div id="scope" hidden><i></i></div>
+  <div id="armory" hidden class="modal-overlay">
+    <section class="shop" role="dialog" aria-label="裝備商店">
+      <header><div><small>NEON BREACH　/　ARMORY</small><h2>裝備商店</h2></div><div><small>剩餘裝備點</small><strong id="balance"></strong></div><div><small>準備時間</small><strong id="shop-time"></strong></div></header>
+      <div id="stock"></div>
+      <footer><div><b id="receipt" aria-live="polite"></b><p>點選或按 1–6 換裝　·　B 關閉</p></div><button id="deploy">立即開戰　↗</button></footer>
+    </section>
+  </div>
+  <div id="hud" hidden>
+    <div class="radar-panel"><canvas id="radar" width="190" height="190" aria-label="場地雷達"></canvas><span>浮城街區 <b id="radar-mode">SKYWARD QUARTER</b></span></div>
+    <div class="scoreboard"><div class="team-score player-score" id="player-score">0</div><div class="round-info"><span id="round-label">ROUND 01</span><strong id="timer">1:30</strong><small id="mode-label">先贏三回合</small></div><div class="team-score enemy-score" id="enemy-score">0</div></div>
+    <div class="top-right"><span id="fps">60 FPS</span><span id="enemy-count">敵人 5 / 5</span><button id="pause-button" aria-label="暫停遊戲">Ⅱ</button></div>
+    <div id="squad-panel"></div><div id="spectator-banner" hidden></div><div id="tactical-map" hidden><strong>浮城街區 / SKYWARD QUARTER</strong><canvas id="tactical-canvas" width="560" height="560" aria-label="完整戰術地圖"></canvas><small>彩色箭頭指向高台 · 深色方塊為掩體 · M 或 Esc 關閉</small></div><div id="kill-feed" class="kill-feed" aria-live="polite"></div>
+    <div class="crosshair" id="crosshair"><i></i><i></i><i></i><i></i><b></b></div><div id="hit-marker">╳</div>
+    <div id="objective-panel"><span id="credits"></span><strong id="objective-text"></strong><div class="objective-track"><i id="objective-fill"></i></div></div><div id="notice" aria-live="polite"></div><div id="buff-status"></div>
+    <div id="reload-progress" hidden><span>換彈中</span><div><i></i></div></div>
+    <div class="bottom-hud"><div class="vitals"><div class="health-icon">＋</div><div><strong id="health">100</strong><span>生命值</span></div><div class="vital-divider"></div><div class="shield-icon">◇</div><div><strong id="armor">50</strong><span>護甲</span></div></div><div class="ability-bar"><small id="agent-label"></small><div class="skill-slots"><div id="skill-q" class="skill-slot"><kbd>Q</kbd><span id="skill-q-name"></span><small id="skill-q-status"></small></div><div id="skill-e" class="skill-slot"><kbd>E</kbd><span id="skill-e-name"></span><small id="skill-e-status"></small></div><div id="skill-x" class="skill-slot"><kbd>X</kbd><span id="skill-x-name"></span><small id="skill-x-status"></small></div></div></div><div class="weapon-info"><span id="weapon-name">VXR-25 <small>突擊步槍</small></span><div><strong id="ammo">25</strong><span id="ammo-detail">/ <b id="reserve">100</b></span></div><small>1 主武器　2 副武器　3 刀　R 換彈　B 商店</small></div></div>
+    <div class="bottom-hints"><span>W A S D 移動　滑鼠 瞄準　左鍵 射擊　右鍵／Z 精準瞄準</span><span>M 地圖　V 檢視武器　SHIFT 慢走　CTRL 蹲下　SPACE 跳躍　ESC 暫停</span></div>
+  </div>
+  <div id="pause" class="modal-overlay" hidden><section class="dialog"><div class="eyebrow">SIMULATION PAUSED</div><h2>暫停一下，<br>調整下一步。</h2><p id="pause-description">遊戲時間已停止，敵人不會繼續行動。</p><button id="resume" class="start-button">繼續行動　↗</button><button id="restart" class="outline-button">重新開局</button><button id="back-menu" class="text-button">返回主選單</button><p class="pointer-note">遊戲中隱藏游標，移動滑鼠即可轉動視角；按 Esc 暫停並恢復游標。</p></section></div>
+  <div id="results" class="modal-overlay" hidden><section class="dialog results-dialog"><div id="result-eyebrow" class="eyebrow">SECTOR SECURED</div><h2 id="result-title">回合勝利</h2><p id="result-reason">區域已淨空</p><div class="result-stats"><div><strong id="result-kills">0</strong><span>累計擊倒</span></div><div><strong id="result-accuracy">0%</strong><span>命中率</span></div><div><strong id="result-headshots">0</strong><span>爆頭擊倒</span></div></div><button id="next-round" class="start-button">下一回合　↗</button><button id="result-menu" class="text-button">返回主選單</button></section></div>
+  <div id="help" class="modal-overlay" hidden><section class="dialog help-dialog"><div class="eyebrow">FIELD MANUAL / 01</div><h2>先熟悉，再突襲。</h2><div class="key-grid"><span><kbd>W A S D</kbd> 移動</span><span><kbd>滑鼠移動</kbd> 直接轉動視角</span><span><kbd>左鍵</kbd> 射擊</span><span><kbd>右鍵按住 / Z 切換</kbd> 精準瞄準</span><span><kbd>R</kbd> 換彈</span><span><kbd>V 按住</kbd> 檢視武器</span><span><kbd>1 / 2 / 3</kbd> 主武器 / 副武器 / 刀</span><span><kbd>Q / E / X</kbd> 特務技能 / 終極技能</span><span><kbd>M</kbd> 完整戰術地圖</span><span><kbd>Tab</kbd> 倒下後切換隊友觀戰</span><span><kbd>F 按住</kbd> 安裝 4 秒 / 拆除 7 秒</span><span><kbd>B</kbd> 開啟裝備商店</span><span><kbd>SHIFT</kbd> 慢走</span><span><kbd>CTRL</kbd> 蹲下</span><span><kbd>SPACE</kbd> 跳躍</span><span><kbd>ESC</kbd> 暫停 / 釋放滑鼠</span></div><p>核心攻防為五對五：玩家與四名 AI 隊友對抗五名 AI 敵人：進攻方在 A／B 區按住 F 4 秒安裝核心，45 秒後引爆；防守方靠近已安裝核心按住 F 7 秒拆除。每三回合交換攻守，先贏七回合獲勝。準備階段 15 秒，B 可購買主武器與護甲，靶場可免費試槍；Q、E 技能有冷卻，X 需 6 點，擊倒與回合結束各加 1 點。一般戰術對抗仍為先贏三回合。爆頭造成較高傷害，掩體能阻擋子彈。靶場不會受到攻擊，靶機被擊倒後會重生。</p><button id="help-close" class="start-button">知道了　↗</button></section></div>
+  <div id="loading"><span class="loader"></span><strong>正在建立浮城街區</strong><small>NEON BREACH / SKYWARD QUARTER</small></div>
+  <div id="fatal" hidden><h2>場地暫時無法啟動</h2><p id="fatal-message"></p><p>請用電腦版 Chrome 或 Edge 開啟本機連結；本遊戲需要 WebGL 2。</p></div>
+  <script type="module" src="src/main.js"></script>
+</body></html>
+
+
+

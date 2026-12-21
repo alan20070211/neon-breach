@@ -1,0 +1,60 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>特務展示｜霓虹突襲</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 43%,#3d5364,#182839 56%,#0a101b);color:#edf7ff;font:15px "Microsoft JhengHei",sans-serif;overflow:hidden}
+header,footer{position:fixed;left:5%;right:5%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{top:4%;border-bottom:1px solid #cadfff40;padding-bottom:12px}strong{font:italic 900 clamp(16px,3vw,32px) Arial;letter-spacing:.04em}i,a{color:#76ffe0;text-decoration:none}canvas{display:block;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}canvas.close{mask-image:linear-gradient(black 62%,transparent 80%)}
+section{position:fixed;bottom:15%;display:flex;left:5%;width:90%;pointer-events:none}b{width:33.333%;text-align:center;font-size:clamp(15px,2.4vw,28px)}small{display:block;font:700 12px monospace;letter-spacing:.18em;color:#89edff;margin:5px}b:nth-child(2) small{color:#ceb3ff}b:last-child small{color:#ffb677}
+footer{bottom:4%;justify-content:center;color:#c6d5e4}button{background:#132535;border:1px solid #67849c;color:white;padding:8px 16px;cursor:pointer}button:hover,button[aria-pressed=true]{color:#10283a;background:#76ffe0}@media(max-width:540px){footer span{display:none}}
+</style>
+<header><strong>NEON <i>BREACH</i></strong><a href="./">← 返回主選單</a></header>
+<canvas></canvas><section><b>疾電<small>01 / VOLT</small></b><b>暮霧<small>02 / MIST</small></b><b>燼火<small>03 / EMBER</small></b></section>
+<footer><span>拖曳旋轉　</span><button id="walk" aria-pressed="false">跑步</button><button id="team" aria-pressed="false">紅隊</button><button id="zoom" aria-pressed="false">近看</button></footer>
+<script type="module">
+import * as T from './vendor/three.module.js';
+import {makeOperative,poseOperative} from './src/models.js';
+const canvas=document.querySelector('canvas'),render=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
+render.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,20);
+camera.position.set(0,1.36,6);camera.lookAt(0,.96,0);
+scene.add(new T.HemisphereLight(0xeefaff,0xa2b6e5,1.65));
+for(const [x,y,z,color,power] of [[3,5,4,0xffedda,2.25],[-3,2,-2,0x74ddff,4],[2,3,-3,0xffbd8b,3]]){
+ const light=new T.DirectionalLight(color,power);light.position.set(x,y,z);scene.add(light);
+}
+const models=[0,1,2].map(i=>{
+ const m=makeOperative(i);scene.add(m.group);
+ const ring=new T.Mesh(new T.RingGeometry(.395,.403,64),new T.MeshBasicMaterial({color:[0x89edff,0xceb3ff,0xffb677][i]}));
+ ring.rotation.x=-Math.PI/2;m.group.add(ring);
+ const disk=new T.Mesh(new T.CylinderGeometry(.43,.41,.032,64),new T.MeshStandardMaterial({color:0x182638}));
+ disk.position.y=-.018;m.group.add(disk);return m;
+});
+let yaw=-.54,walking=false,red=false,close=false;
+function resize(){
+ const w=innerWidth,h=innerHeight;
+ render.setSize(w,h);
+ const scale=Math.min(w/(close?2.7:3.35),h/(close?1.67:3.29));
+ camera.left=-w/2/scale;camera.right=-camera.left;camera.top=h/2/scale;camera.bottom=-camera.top;
+ camera.position.y=(close?1.88:1.36)-.037*h/scale;
+ camera.updateProjectionMatrix();
+ models.forEach((m,i)=>m.group.position.x=(i-1)*w*.30/scale);
+}
+addEventListener('resize',resize);resize();
+canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
+canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId))yaw+=e.movementX*.012};
+function tint(){for(const m of models){
+ m.armor.color.setHex(red?0xc23e48:0x227697);m.visor.color.setHex(red?0xff6e5d:0x5de9d7);m.visor.emissive.copy(m.visor.color);
+}}
+tint();
+for(const btn of document.querySelectorAll('button'))btn.onclick=()=>{
+ const on=btn.getAttribute('aria-pressed')!=='true';btn.setAttribute('aria-pressed',on);
+ if(btn.id==='walk')walking=on;
+ if(btn.id==='team'){red=on;tint()}
+ if(btn.id==='zoom'){close=on;canvas.classList.toggle('close',on);resize()}
+};
+let last=0;
+render.setAnimationLoop(ms=>{
+ const dt=Math.min(.08,(ms-last)/1000);last=ms;
+ models.forEach((m,i)=>{m.group.rotation.y=yaw;poseOperative(m,ms/1000,walking?dt*2.6:0,false,i)});
+ render.render(scene,camera);
+});
+</script></html>
+
